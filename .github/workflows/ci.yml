@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  check:
+    name: Analyze + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Strings are generated
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          git diff --exit-code lib/l10n
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
