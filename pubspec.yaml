@@ -1,7 +1,7 @@
 name: maharajah_shared_ui
 description: "The visual base shared by the Akhara and Maharajah apps: theme, colours, icons, board frame, buttons, dialogs, pickers."
 publish_to: 'none'
-version: 0.3.0
+version: 0.3.1
 
 environment:
   sdk: ^3.14.0

@@ -9,9 +9,18 @@ import '../../../model/app_themes.dart';
 const Color kEvalGraphCursor = Color(0xFFFFE600);
 const Color kEvalGraphCursorEdge = Color(0xFF1A1A1A);
 
+/// Each side's share of the height in its pieces' colour, so the graph says
+/// who is better without a legend; the line and the level between them in a
+/// grey that shows on both.
+const Color kEvalGraphWhite = Color(0xFFF2F2F2);
+const Color kEvalGraphBlack = Color(0xFF141414);
+const Color kEvalGraphLine = Color(0xFF8A8A8A);
+
 /// The expected result over a game: White's at 100 % at the top, as on
 /// /Admin/Match, or, with [fromBlack], Black's, so that a line going up is
-/// always that player doing better (owner, 2026-11-05). The dashed line is
+/// always that player doing better (owner, 2026-11-05). Under the line the
+/// share of the side at the top is filled in its pieces' colour, above it the
+/// other side's, so White's part is white and Black's black. The dashed line is
 /// level, a dot in [marks]' colour on the position after a marked move, and,
 /// where the moves can be walked, the cursor on the position on the board. The
 /// width stands for the whole game from the start, so the line grows as the
@@ -152,15 +161,20 @@ class _EvalGraphPainter extends CustomPainter {
         ..style = PaintingStyle.stroke,
     );
 
-    final double midY = size.height / 2;
-    final levelPaint = Paint()
-      ..color = theme.foregroundMuted
-      ..strokeWidth = 1;
-    for (double x = 0; x < size.width; x += 6) {
-      canvas.drawLine(Offset(x, midY), Offset(x + 3, midY), levelPaint);
+    void paintLevel(Color color) {
+      final double midY = size.height / 2;
+      final levelPaint = Paint()
+        ..color = color
+        ..strokeWidth = 1;
+      for (double x = 0; x < size.width; x += 6) {
+        canvas.drawLine(Offset(x, midY), Offset(x + 3, midY), levelPaint);
+      }
     }
 
-    if (shares.length < 2) return;
+    if (shares.length < 2) {
+      paintLevel(theme.foregroundMuted);
+      return;
+    }
     double xAt(int i) =>
         inset + i * (size.width - 2 * inset) / (shares.length - 1);
     double yAt(double share) =>
@@ -183,7 +197,12 @@ class _EvalGraphPainter extends CustomPainter {
         run.add(i);
       }
     }
+    canvas.save();
+    canvas.clipRRect(frame);
     flush();
+    canvas.restore();
+    // Over the fills, where it shows on both.
+    paintLevel(kEvalGraphLine);
 
     for (var ply = 0; ply < marks.length && ply + 1 < shares.length; ply++) {
       final color = marks[ply];
@@ -253,18 +272,27 @@ class _EvalGraphPainter extends CustomPainter {
     for (final i in run.skip(1)) {
       line.lineTo(xAt(i), yAt(shares[i]!));
     }
-    final area = Path.from(line)
+    // The side at the top owns the part under the line.
+    final below = Path.from(line)
       ..lineTo(xAt(run.last), size.height)
       ..lineTo(xAt(run.first), size.height)
       ..close();
+    final above = Path.from(line)
+      ..lineTo(xAt(run.last), 0)
+      ..lineTo(xAt(run.first), 0)
+      ..close();
     canvas.drawPath(
-      area,
-      Paint()..color = theme.foreground.withValues(alpha: 0.18),
+      below,
+      Paint()..color = fromBlack ? kEvalGraphBlack : kEvalGraphWhite,
+    );
+    canvas.drawPath(
+      above,
+      Paint()..color = fromBlack ? kEvalGraphWhite : kEvalGraphBlack,
     );
     canvas.drawPath(
       line,
       Paint()
-        ..color = theme.foregroundStrong
+        ..color = kEvalGraphLine
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round,
