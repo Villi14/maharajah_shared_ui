@@ -2,8 +2,8 @@
 
 The visual base shared by the Akhara app ([Villi14/akhara](https://github.com/Villi14/akhara))
 and the Maharajah app: theme and colours, board themes, icons, board frame, buttons,
-segmented control, dialogs, the screen header, the theme / board / language pickers, and
-their strings (16 languages, `l10n/`).
+segmented control, dialogs, the screen header, the evaluation graph, the theme / board /
+language pickers, and their strings (16 languages, `l10n/`).
 
 Screens, models and app logic stay in each app.
 
@@ -14,7 +14,7 @@ dependencies:
   maharajah_shared_ui:
     git:
       url: https://github.com/Villi14/maharajah_shared_ui.git
-      ref: v0.2.0
+      ref: v0.3.0
 ```
 
 To work on the package and an app together, put the checkout beside the app's repo and
@@ -59,7 +59,7 @@ Each app keeps its own logo, pieces and app icon.
 Strings: edit `l10n/shared_*.arb`, then `flutter gen-l10n`.
 
 Tests: `flutter test` (theme and label contrast, buttons, segmented control, banners,
-dialog backdrop, language picker, header scaling, wide layout, icons), with
+dialog backdrop, language picker, header scaling, wide layout, icons, evaluation graph), with
 `test/helpers/test_harness.dart` standing in for an app's model and pages.
 
 Releases are tags (`v0.1.0`, …); an app moves to a new one by changing its `ref`.
