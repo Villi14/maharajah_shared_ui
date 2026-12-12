@@ -24,7 +24,8 @@ const Color kEvalGraphLine = Color(0xFF8A8A8A);
 /// level, a dot in [marks]' colour on the position after a marked move, and,
 /// where the moves can be walked, the cursor on the position on the board. The
 /// width stands for the whole game from the start, so the line grows as the
-/// game goes on. Time goes left to right in every language, as in the admin's
+/// game goes on. The line is a smooth curve through every position's share
+/// ([curveSlopes]). Time goes left to right in every language, as in the admin's
 /// graph. A tap or a drag moves the cursor, and the board and the move list
 /// with it.
 ///
@@ -84,6 +85,28 @@ class EvalGraph extends StatelessWidget {
   /// way along a game of [moveCount] moves.
   static int positionAtFraction(double fraction, int moveCount) =>
       (fraction.clamp(0.0, 1.0) * moveCount).round();
+
+  /// The slope (per position) of the curve at each of [values], one position
+  /// apart: a monotone cubic (Fritsch and Carlson). The curve goes through
+  /// every value and never above or below two neighbours between them, so it
+  /// shows no advantage that was not there.
+  static List<double> curveSlopes(List<double> values) {
+    final slopes = List<double>.filled(values.length, 0);
+    if (values.length < 2) return slopes;
+    final steps = [
+      for (var i = 1; i < values.length; i++) values[i] - values[i - 1],
+    ];
+    slopes.first = steps.first;
+    slopes.last = steps.last;
+    for (var i = 1; i < steps.length; i++) {
+      final before = steps[i - 1], after = steps[i];
+      // Level at a peak, a dip and a flat stretch; else the harmonic mean.
+      if (before * after > 0) {
+        slopes[i] = 2 * before * after / (before + after);
+      }
+    }
+    return slopes;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -269,8 +292,18 @@ class _EvalGraphPainter extends CustomPainter {
     double Function(double) yAt,
   ) {
     final line = Path()..moveTo(xAt(run.first), yAt(shares[run.first]!));
-    for (final i in run.skip(1)) {
-      line.lineTo(xAt(i), yAt(shares[i]!));
+    final slopes = EvalGraph.curveSlopes([for (final i in run) shares[i]!]);
+    for (var k = 1; k < run.length; k++) {
+      final from = run[k - 1], to = run[k];
+      final double third = (xAt(to) - xAt(from)) / 3;
+      line.cubicTo(
+        xAt(from) + third,
+        yAt(shares[from]! + slopes[k - 1] / 3),
+        xAt(to) - third,
+        yAt(shares[to]! - slopes[k] / 3),
+        xAt(to),
+        yAt(shares[to]!),
+      );
     }
     // The side at the top owns the part under the line.
     final below = Path.from(line)

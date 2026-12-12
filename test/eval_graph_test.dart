@@ -16,6 +16,28 @@ void main() {
     expect(EvalGraph.positionAtFraction(1.7, 10), 10);
   });
 
+  test('the curve stays between neighbouring positions', () {
+    const values = [0.5, 0.55, 0.9, 0.9, 0.2, 0.25, 1.0, 0.0];
+    final slopes = EvalGraph.curveSlopes(values);
+    for (var i = 1; i < values.length; i++) {
+      final a = values[i - 1], b = values[i];
+      final low = (a < b ? a : b) - 1e-9, high = (a < b ? b : a) + 1e-9;
+      for (var step = 0; step <= 20; step++) {
+        final t = step / 20, u = 1 - t;
+        final y = u * u * u * a +
+            3 * u * u * t * (a + slopes[i - 1] / 3) +
+            3 * u * t * t * (b - slopes[i] / 3) +
+            t * t * t * b;
+        expect(y, inInclusiveRange(low, high), reason: 'after position ${i - 1}, t $t');
+      }
+    }
+    // a steady rise stays a straight line; one position has no curve
+    for (final slope in EvalGraph.curveSlopes(const [0.1, 0.2, 0.3])) {
+      expect(slope, closeTo(0.1, 1e-9));
+    }
+    expect(EvalGraph.curveSlopes(const [0.4]), [0]);
+  });
+
   testWidgets('a tap moves to the position under it; gaps and marks draw', (tester) async {
     int? picked;
     await tester.pumpWidget(
