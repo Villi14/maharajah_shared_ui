@@ -1,12 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../l10n/shared_localizations.dart';
+import '../../../logic/platform_support.dart';
 import '../../../model/app_constants.dart';
 import '../../../model/app_themes.dart';
 import '../../../shared_ui_host.dart';
 import 'app_icons.dart';
 import 'compact_layout.dart';
 import 'header_icon_button.dart';
+import 'menu_button.dart';
 import 'rounded_button.dart';
 
 class DesktopTopActions extends StatelessWidget {
@@ -27,7 +29,10 @@ class DesktopTopActions extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l10n = SharedLocalizations.of(context);
-    final scale = MediaQuery.textScalerOf(context).scale(1.0);
+    // In a desktop window they grow as the screen's own buttons do.
+    final scale = isDesktopPlatform()
+        ? desktopButtonScale(context)
+        : MediaQuery.textScalerOf(context).scale(1.0);
     final phone = isPhoneViewport(context);
     final actionHeight = 44.0 * scale;
     final minActionWidth = actionHeight;
