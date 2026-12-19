@@ -6,12 +6,13 @@ import 'package:maharajah_shared_ui/l10n/shared_localizations.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/model/appearance_model.dart';
 import 'package:maharajah_shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/piece_themes.dart';
 import 'package:maharajah_shared_ui/shared_ui_host.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:provider/provider.dart';
 
-/// An app's model as far as the shared widgets see it: theme, board theme and
-/// language, held in memory.
+/// An app's model as far as the shared widgets see it: theme, board theme,
+/// piece set and language, held in memory.
 class TestAppearanceModel extends ChangeNotifier implements AppearanceModel {
   TestAppearanceModel({
     String? themeName,
@@ -33,6 +34,8 @@ class TestAppearanceModel extends ChangeNotifier implements AppearanceModel {
   @override
   int boardThemeIndex;
   @override
+  int pieceThemeIndex = 0;
+  @override
   String languageCode;
 
   @override
@@ -49,6 +52,15 @@ class TestAppearanceModel extends ChangeNotifier implements AppearanceModel {
   @override
   void setBoardTheme(int index) {
     boardThemeIndex = index;
+    notifyListeners();
+  }
+
+  @override
+  String get pieceTheme => pieceThemes[pieceThemeIndex];
+
+  @override
+  void setPieceTheme(int index) {
+    pieceThemeIndex = index;
     notifyListeners();
   }
 

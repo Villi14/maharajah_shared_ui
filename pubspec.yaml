@@ -1,7 +1,7 @@
 name: maharajah_shared_ui
 description: "The visual base shared by the Akhara and Maharajah apps: theme, colours, icons, board frame, buttons, dialogs, pickers."
 publish_to: 'none'
-version: 0.3.3
+version: 0.4.0
 
 environment:
   sdk: ^3.14.0
@@ -27,6 +27,10 @@ flutter:
   # Loaded as packages/maharajah_shared_ui/assets/… (shared_assets.dart).
   assets:
     - assets/images/boards/
+    - assets/images/pieces/classic/
+    - assets/images/pieces/classic_gradient/
+    - assets/images/pieces/noto/
+    - assets/images/pieces/noto_gradient/
     - assets/textures/
   # Montserrat is in lib/fonts/: each app declares it under its own family name
   # (README), so its TextStyles keep fontFamily: 'Montserrat'.
