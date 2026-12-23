@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../model/game_palette.dart';
+import '../../../model/piece_themes.dart';
 import 'app_theme_of.dart';
 
 class AppIcons {
@@ -22,7 +23,7 @@ class AppIcons {
 
   static Widget maharajah({required Color color, double size = 22}) {
     return SvgPicture.asset(
-      'assets/images/pieces/classic/amazon_white.svg',
+      pieceThemeAssetPath('Classic', 'amazon', white: true),
       width: size,
       height: size,
       colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
