@@ -6,6 +6,7 @@ import '../../../model/app_constants.dart';
 import '../../../model/appearance_model.dart';
 import '../../../model/board_themes.dart';
 import '../../../shared_ui_host.dart';
+import 'picker_selection.dart';
 
 class BoardThemePicker extends StatefulWidget {
   const BoardThemePicker({super.key});
@@ -69,34 +70,37 @@ class _BoardThemePickerState extends State<BoardThemePicker> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: CupertinoPicker(
-                        scrollController: _scrollController,
-                        selectionOverlay:
-                            CupertinoPickerDefaultSelectionOverlay(
-                              background: theme.accentMuted,
-                            ),
-                        itemExtent: AppConstants.pickerItemExtent,
-                        onSelectedItemChanged: Provider.of<AppearanceModel>(
-                          context,
-                          listen: false,
-                        ).setBoardTheme,
-                        children: boardThemeList
-                            .map(
-                              (theme) => Container(
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.all(
-                                  AppConstants.sectionGapS,
-                                ),
-                                child: Text(
-                                  _localizedThemeName(
-                                    SharedLocalizations.of(context),
-                                    theme.name,
+                      child: PickerSelection(
+                        theme: theme,
+                        wheel: CupertinoPicker(
+                          scrollController: _scrollController,
+                          selectionOverlay: null,
+                          itemExtent: AppConstants.pickerItemExtent,
+                          onSelectedItemChanged: Provider.of<AppearanceModel>(
+                            context,
+                            listen: false,
+                          ).setBoardTheme,
+                          children: boardThemeList.indexed
+                              .map(
+                                ((int, BoardTheme) row) => Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.all(
+                                    AppConstants.sectionGapS,
                                   ),
-                                  style: const TextStyle(fontSize: 16),
+                                  child: Text(
+                                    _localizedThemeName(
+                                      SharedLocalizations.of(context),
+                                      row.$2.name,
+                                    ),
+                                    style: PickerSelection.rowStyle(
+                                      theme,
+                                      selected: row.$1 == boardThemeIndex,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            )
-                            .toList(),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
                     SizedBox(

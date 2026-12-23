@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../../model/app_colors.dart';
 import '../../../model/app_constants.dart';
 import '../../../model/app_themes.dart';
+import '../../../model/game_palette.dart';
 import 'rounded_button.dart';
 
 /// An icon alone in a phone screen's top bar: the same game button as every
@@ -18,10 +18,11 @@ class HeaderIconButton extends StatelessWidget {
     this.size = AppConstants.headerIconButtonSize,
   });
 
-  /// A glyph's [color] made to read on the game face: the pastels are picked
-  /// for a dark theme's face and a light theme's needs them well darkened.
+  /// A glyph's [color] made to read on the theme's game face, whichever way
+  /// the face needs it: darkened for every light theme it was as faint as
+  /// 1.4:1 on Cream's brown.
   static Color glyphColor(AppTheme theme, Color color) =>
-      theme.isLight ? Color.lerp(color, AppColors.black, 0.55)! : color;
+      GamePalette.tintOn(color, GamePalette.of(theme).face);
 
   final String label;
   final Widget icon;

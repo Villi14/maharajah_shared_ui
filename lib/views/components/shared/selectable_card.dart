@@ -52,7 +52,7 @@ class SelectableCard extends StatelessWidget {
           color: selected ? gold.withValues(alpha: 0.45) : theme.panelBorder,
           width: selected ? 1.5 : 1,
         ),
-        boxShadow: panelShadows,
+        boxShadow: panelShadowsOf(theme),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

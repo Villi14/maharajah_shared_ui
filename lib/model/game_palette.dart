@@ -158,6 +158,32 @@ class GamePalette {
     return const Color(0xFF000000);
   }
 
+  /// [color] with its hue kept, moved towards white (on a face that takes
+  /// light lettering) or black until it reaches [min]:1 on [background].
+  /// Where it already reads, nothing changes; its alpha stays.
+  static Color tintOn(
+    Color color,
+    Color background, {
+    double min = minGlyphContrast,
+  }) {
+    final ground = background.withValues(alpha: 1);
+    final solid = color.withValues(alpha: 1);
+    final end = labelOn(ground).computeLuminance() > ground.computeLuminance()
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF000000);
+    for (var step = 0; step < 20; step++) {
+      final tint = Color.lerp(solid, end, step / 20)!;
+      if (contrast(tint, ground) >= min) {
+        return tint.withValues(alpha: color.a);
+      }
+    }
+    return end.withValues(alpha: color.a);
+  }
+
+  /// A coloured glyph on a button's face: over the 3:1 WCAG asks of icons,
+  /// under the text's 4.5:1 so it keeps its colour.
+  static const double minGlyphContrast = 3.6;
+
   /// WCAG AA for ordinary text.
   static const double minLabelContrast = 4.5;
 

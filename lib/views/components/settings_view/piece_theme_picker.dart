@@ -6,6 +6,7 @@ import '../../../model/app_constants.dart';
 import '../../../model/appearance_model.dart';
 import '../../../model/piece_themes.dart';
 import '../../../shared_ui_host.dart';
+import 'picker_selection.dart';
 
 class PieceThemePicker extends StatefulWidget {
   const PieceThemePicker({super.key});
@@ -70,30 +71,36 @@ class _PieceThemePickerState extends State<PieceThemePicker> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: CupertinoPicker(
-                        scrollController: _scrollController,
-                        selectionOverlay:
-                            CupertinoPickerDefaultSelectionOverlay(
-                              background: theme.accentMuted,
-                            ),
-                        itemExtent: AppConstants.pickerItemExtent,
-                        onSelectedItemChanged: appModel.setPieceTheme,
-                        children: pieceThemes
-                            .map(
-                              (theme) => Container(
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.all(
-                                  AppConstants.sectionGapS,
+                      child: PickerSelection(
+                        theme: theme,
+                        wheel: CupertinoPicker(
+                          scrollController: _scrollController,
+                          selectionOverlay: null,
+                          itemExtent: AppConstants.pickerItemExtent,
+                          onSelectedItemChanged: appModel.setPieceTheme,
+                          children: pieceThemes.indexed
+                              .map(
+                                ((int, String) row) => Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.all(
+                                    AppConstants.sectionGapS,
+                                  ),
+                                  child: Text(
+                                    switch (row.$2) {
+                                      'Classic' => SharedLocalizations.of(
+                                        context,
+                                      ).classic,
+                                      _ => row.$2,
+                                    },
+                                    style: PickerSelection.rowStyle(
+                                      theme,
+                                      selected: row.$1 == pieceThemeIndex,
+                                    ),
+                                  ),
                                 ),
-                                child: Text(switch (theme) {
-                                  'Classic' => SharedLocalizations.of(
-                                    context,
-                                  ).classic,
-                                  _ => theme,
-                                }, style: const TextStyle(fontSize: 16)),
-                              ),
-                            )
-                            .toList(),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
                     SizedBox(

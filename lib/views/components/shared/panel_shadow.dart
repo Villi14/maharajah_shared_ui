@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../model/app_colors.dart';
+import '../../../model/app_themes.dart';
+import '../../../model/game_palette.dart';
 
 /// How far a panel's lip shows below the panel's box. It takes no layout room,
 /// so whatever stands under a panel looks this much closer than its box says.
@@ -25,6 +27,19 @@ const List<BoxShadow> panelShadows = [
     offset: Offset(0, 5),
   ),
 ];
+
+/// [panelShadows] for a panel of [theme]. A light theme's lip is a shade of
+/// its own hue: black over a pale wash came out a cold grey, most of all on
+/// Cream.
+List<BoxShadow> panelShadowsOf(AppTheme theme) => theme.isLight
+    ? [
+        BoxShadow(
+          color: GamePalette.of(theme).lip.withValues(alpha: 0.7),
+          offset: const Offset(0, panelLipHeight),
+        ),
+        panelShadows.last,
+      ]
+    : panelShadows;
 
 /// How far past its edges a panel's shadow reaches before it has faded out:
 /// the blur of a hovered RoundedButton, the largest shadow a panel casts, all

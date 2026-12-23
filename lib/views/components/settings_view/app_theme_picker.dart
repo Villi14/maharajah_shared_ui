@@ -6,6 +6,7 @@ import '../../../model/app_constants.dart';
 import '../../../model/appearance_model.dart';
 import '../../../model/app_themes.dart';
 import '../../../shared_ui_host.dart';
+import 'picker_selection.dart';
 
 class AppThemePicker extends StatefulWidget {
   const AppThemePicker({super.key});
@@ -69,31 +70,34 @@ class _AppThemePickerState extends State<AppThemePicker> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: CupertinoPicker(
-                        scrollController: _scrollController,
-                        selectionOverlay:
-                            CupertinoPickerDefaultSelectionOverlay(
-                              background: theme.accentMuted,
-                            ),
-                        itemExtent: AppConstants.pickerItemExtent,
-                        onSelectedItemChanged: appModel.setTheme,
-                        children: themeList
-                            .map(
-                              (theme) => Container(
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.all(
-                                  AppConstants.sectionGapS,
-                                ),
-                                child: Text(
-                                  _localizedThemeName(
-                                    SharedLocalizations.of(context),
-                                    theme.name,
+                      child: PickerSelection(
+                        theme: theme,
+                        wheel: CupertinoPicker(
+                          scrollController: _scrollController,
+                          selectionOverlay: null,
+                          itemExtent: AppConstants.pickerItemExtent,
+                          onSelectedItemChanged: appModel.setTheme,
+                          children: themeList.indexed
+                              .map(
+                                ((int, AppTheme) row) => Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.all(
+                                    AppConstants.sectionGapS,
                                   ),
-                                  style: const TextStyle(fontSize: 16),
+                                  child: Text(
+                                    _localizedThemeName(
+                                      SharedLocalizations.of(context),
+                                      row.$2.name,
+                                    ),
+                                    style: PickerSelection.rowStyle(
+                                      theme,
+                                      selected: row.$1 == themeIndex,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            )
-                            .toList(),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
                     SizedBox(
