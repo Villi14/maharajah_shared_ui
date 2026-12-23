@@ -248,7 +248,7 @@ class AppColors {
   static const Color emeraldBoardNotation = Color(0xFF0D2018);
 
   static const Color walnutBoardLightTile = Color(0xFFDBCDBB);
-  static const Color walnutBoardDarkTile = Color(0xFFADA094);
+  static const Color walnutBoardDarkTile = Color(0xFF8F7D6B);
   static const Color walnutBoardMoveHint = Color(0xAA3F9F74);
   static const Color walnutBoardLatestMove = Color(0x779C78D6);
   static const Color walnutBoardBorder = Color(0xFF8E8677);

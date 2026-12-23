@@ -35,4 +35,16 @@ void main() {
       expect(() => classicTheme.flameBoardImagePath, throwsStateError);
     },
   );
+
+  test('light and dark tiles of every board stand apart', () {
+    for (final theme in boardThemeList) {
+      final light = theme.lightTile.computeLuminance() + 0.05;
+      final dark = theme.darkTile.computeLuminance() + 0.05;
+      expect(
+        light / dark,
+        greaterThanOrEqualTo(2.5),
+        reason: '${theme.name}: the tiles run together.',
+      );
+    }
+  });
 }

@@ -14,7 +14,7 @@ dependencies:
   maharajah_shared_ui:
     git:
       url: https://github.com/Villi14/maharajah_shared_ui.git
-      ref: v0.4.2
+      ref: v0.4.3
 ```
 
 To work on the package and an app together, put the checkout beside the app's repo and
